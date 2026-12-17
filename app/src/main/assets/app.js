@@ -16,22 +16,18 @@
   try { var old = JSON.parse((N ? N.load() : localStorage.getItem('fixwise')) || 'null'); if (old && old.things) db = old; } catch (e) { }
   function save() { var s = JSON.stringify(db); try { if (N) N.save(s); else localStorage.setItem('fixwise', s); } catch (e) { } }
 
-  // ---- settings: theme, accent colour, background and sound
+  // ---- settings: theme, accent colour, look and sound
   var set = db.settings = db.settings || {};
   if (!set.theme) set.theme = 'system';
   if (!set.accent) set.accent = 'yellow';
-  if (!set.bg) set.bg = 'teal';
   if (set.sound === undefined) set.sound = true;
   var ACCENTS = { yellow: ['#ffc933', 'Yellow'], orange: ['#ff9f43', 'Orange'], green: ['#5fd39b', 'Green'], blue: ['#6cc4ff', 'Blue'], pink: ['#ff8fb1', 'Pink'] };
-  // Backgrounds: the dotted tool board behind headers, the home screen and the status bar.
-  // Each is [name, light board, board shade, dots, dark board, board shade, dots]. All keep white text readable.
-  var BGS = {
-    teal: ['Teal', '#123c46', '#0c2f38', '#09262d', '#0f3038', '#0a242b', '#082025'],
-    navy: ['Navy', '#1d2f5a', '#14224a', '#101c3d', '#172648', '#101b3a', '#0c1630'],
-    plum: ['Plum', '#47224f', '#371a3e', '#2c1432', '#391b40', '#2b1431', '#221028'],
-    forest: ['Forest', '#1f4a32', '#153a26', '#11301f', '#183b28', '#112e1e', '#0d2618'],
-    charcoal: ['Charcoal', '#2f3438', '#23272b', '#1b1f22', '#25292c', '#1b1e21', '#141719']
+  // Looks: header gradient and page colours (style.css, data-look). [name, swatch colour 1, swatch colour 2]
+  var LOOKS = {
+    blue: ['Blue', '#2563eb', '#4338ca'], violet: ['Violet', '#7c3aed', '#c026d3'], sunset: ['Sunset', '#e2531a', '#c81e4a'],
+    fresh: ['Fresh', '#047857', '#0e7490'], classic: ['Classic', '#123c46', '#0c2f38']
   };
+  if (!LOOKS[set.bg]) set.bg = 'blue';
   var THEMES = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
   function sysDark() {
     try { return N && N.isDark ? N.isDark() : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; }
@@ -40,8 +36,7 @@
     var html = document.documentElement, dark = set.theme === 'dark' || (set.theme === 'system' && sysDark());
     html.dataset.theme = dark ? 'dark' : 'light';
     html.style.setProperty('--yellow', (ACCENTS[set.accent] || ACCENTS.yellow)[0]);
-    var b = BGS[set.bg] || BGS.teal, o = dark ? 3 : 0;
-    html.style.setProperty('--board', b[1 + o]); html.style.setProperty('--board2', b[2 + o]); html.style.setProperty('--hole', b[3 + o]);
+    if (set.bg === 'classic') delete html.dataset.look; else html.dataset.look = set.bg;
     if (N && N.bars) N.bars(getComputedStyle(html).getPropertyValue('--board').trim());
   }
   window.appTheme = applyTheme;
@@ -137,9 +132,9 @@
         THEMES.map(function (t) { var on = set.theme === t[0]; return '<button role="radio" aria-checked="' + on + '"' + (on ? ' class="on"' : '') + ' data-a="theme" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<p class="soft gap">System follows your phone’s dark mode.</p><h2>Accent colour</h2><div class="swatches" role="radiogroup" aria-label="Accent colour">' +
         Object.keys(ACCENTS).map(function (k) { var on = set.accent === k; return '<button class="swatch' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" aria-label="' + ACCENTS[k][1] + '" style="background:' + ACCENTS[k][0] + '" data-a="accent" data-v="' + k + '">' + (on ? '✓' : '') + '</button>'; }).join('') + '</div>' +
-        '<h2>Background</h2><div class="swatches" role="radiogroup" aria-label="Background">' +
-        Object.keys(BGS).map(function (k) { var on = set.bg === k, b = BGS[k]; return '<button class="swatch bg' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" aria-label="' + b[0] + '" style="--b1:' + b[1] + ';--b2:' + b[2] + ';--b3:' + b[3] + '" data-a="bg" data-v="' + k + '">' + (on ? '✓' : '') + '</button>'; }).join('') + '</div>' +
-        '<p class="soft gap">' + (BGS[set.bg] || BGS.teal)[0] + '. Used behind the headers and the home screen.</p>' +
+        '<h2>Look</h2><div class="looks" role="radiogroup" aria-label="Look">' +
+        Object.keys(LOOKS).map(function (k) { var on = set.bg === k, b = LOOKS[k]; return '<button class="look' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-a="bg" data-v="' + k + '"><i style="--b1:' + b[1] + ';--b2:' + b[2] + '">' + (on ? '✓' : '') + '</i>' + b[0] + '</button>'; }).join('') + '</div>' +
+        '<p class="soft gap">Changes the header and page colours, in light and dark.</p>' +
         '<h2>Sound</h2><div class="rows"><button class="row nochev" data-a="sound" role="switch" aria-checked="' + set.sound + '" style="padding-right:14px">' + icon('sound') + '<span><b>Sounds</b><small>Taps, ticks and a cheer when it is fixed</small></span><i class="switch" aria-checked="' + set.sound + '"></i></button></div>' +
         '<h2>About</h2><div class="rows">' + row('about', '', 'Safety and privacy', 'How to use the guides safely', 'info') + '</div>' +
         '<button class="btn stop" data-a="exit" style="margin-top:28px">Exit FixWise</button><p class="version">FixWise 1.0</p></div>';
@@ -300,7 +295,7 @@
     settings: function () { go('settings'); },
     theme: function (v) { set.theme = v; save(); applyTheme(); render(true, true); },
     accent: function (v) { set.accent = v; save(); applyTheme(); render(true, true); },
-    bg: function (v) { if (BGS[v]) { set.bg = v; save(); applyTheme(); render(true, true); } },
+    bg: function (v) { if (LOOKS[v]) { set.bg = v; save(); applyTheme(); render(true, true); } },
     sound: function () { set.sound = !set.sound; save(); Sound.tick(); render(true, true); },
     exit: function () {
       var el = $('sheet');

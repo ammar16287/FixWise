@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="board">#123C46</color>
+    <color name="board">#2563EB</color>
     <style name="Theme.FixWise" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">@color/board</item>
         <item name="android:colorAccent">@color/board</item>
