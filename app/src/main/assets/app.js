@@ -124,7 +124,7 @@
         tile('tab', 'browse', 'wrench', 'Find a fix', items.length + ' things, step by step') + tile('tab', 'decide', 'scale', 'Repair or replace?', 'Is it worth the money') +
         tile('tab', 'things', 'box', 'My things', db.things.length ? db.things.length + ' saved' + (due.length ? ', ' + due.length + ' due' : '') : 'Track upkeep') + tile('about', '', 'shield', 'Safety first', 'When to stop and call') + '</div>' +
         (due.length ? '<h2>Upkeep due</h2><div class="rows">' + due.slice(0, 3).map(function (d) { return row('thing', d.x.id, d.c.job, d.x.name, d.x.type); }).join('') + '</div>' : '') +
-        '<h2>Popular fixes</h2><div class="chips">' + POPULAR.map(function (id) { var p = byProb[id]; return '<button class="chip" data-a="prob" data-v="' + id + '">' + icon(p.item.id) + esc(p.item.name + ': ' + p.title.toLowerCase()) + '</button>'; }).join('') + '</div>' +
+        '<h2>Popular fixes</h2><div class="pop">' + POPULAR.map(function (id) { var p = byProb[id]; return '<button class="popc" data-a="prob" data-v="' + id + '" aria-label="' + esc(p.item.name + ': ' + p.title) + '">' + icon(p.item.id) + '<small>' + esc(p.item.name) + '</small><b>' + esc(p.title) + '</b></button>'; }).join('') + '</div>' +
         '<h2>Tip of the day</h2><div class="tip">' + icon('bulb') + '<span><b>' + esc(tip.i.name) + '</b>' + esc(tip.c.job) + '. ' + every(tip.c.months) + '.</span></div>' +
         '<p class="version">FixWise 1.0 · Works without internet</p></div>';
     },
@@ -156,7 +156,9 @@
     prob: function (r) {
       var p = byProb[r.id], n = r.trail.length, c = p.checks[n];
       var h = head(p.title, p.item.name, p.item.id) + '<div class="page">' + (p.danger ? '<div class="danger"><b>Safety first</b>' + esc(p.danger) + '</div>' : '');
-      if (c) h += '<p class="count">Check ' + (n + 1) + ' of ' + p.checks.length + '</p><p class="q">' + esc(c.q) + '</p><div class="two"><button class="btn main" data-a="yes">Yes</button><button class="btn" data-a="no">No</button></div>';
+      if (c) h += '<div class="qcard"><div class="qtop"><p class="count">Check ' + (n + 1) + ' of ' + p.checks.length + '</p><span class="dots" aria-hidden="true">' +
+        p.checks.map(function (k, i) { return '<i' + (i < n ? ' class="was"' : i === n ? ' class="now"' : '') + '></i>'; }).join('') + '</span></div>' +
+        '<p class="q">' + esc(c.q) + '</p><div class="two"><button class="btn main" data-a="yes">Yes</button><button class="btn" data-a="no">No</button></div></div>';
       else h += '<p class="q">You have done every check that is safe at home.</p><p>The next step is a technician. Send them what you already tested, so they do not charge you to test it again.</p><button class="btn main" data-a="note">Write a note for the technician</button><button class="btn" data-a="decide" data-v="' + p.item.id + '">Repair or replace it?</button>';
       if (n) h += '<ul class="trail">' + r.trail.map(function (t, i) { return '<li>' + esc(p.checks[i].q) + ' <b>' + (t === 'no' ? 'No' : 'Yes, did not help') + '</b></li>'; }).join('') + '</ul><button class="link" data-a="undo">Change my last answer</button>';
       return h + '<h2>Or open a fix directly</h2><div class="rows">' + p.checks.map(function (k, i) { return row('fix', i, k.fix.title, LEVEL[k.fix.level]); }).join('') + '</div></div>';
