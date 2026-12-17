@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FixWise</string>
+    <string name="share_title">Send to a technician</string>
+    <!-- GitHub Pages serves store/privacy-policy.html from the FixWise repo. -->
+    <string name="privacy_policy_url" translatable="false">https://ammar16287.github.io/FixWise/store/privacy-policy.html</string>
+</resources>
