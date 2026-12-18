@@ -22,6 +22,6 @@ A new item also needs a drawing with the same id in `assets/icons.js`. After edi
 2. **Privacy policy:** live at https://ammar16287.github.io/FixWise/store/privacy-policy.html (GitHub Pages serves `store/privacy-policy.html` from this repo). Paste the link in Play Console. Data safety answers: `store/data-safety.md`.
 3. **Expert check:** have a mechanic and an electrician read the guides. Wrong repair advice can hurt someone.
 4. **Play Console:** target age 18+ (or 13+), and declare ads.
-5. **Build:** Build > Generate Signed App Bundle.
+5. **Build:** run `gradlew bundleRelease`. It signs with the upload key in `keystore/upload-keystore.jks` (passwords in `keystore.properties`; both stay out of git, so back them up). Upload `app/build/outputs/bundle/release/app-release.aab`. Raise `versionCode` in `app/build.gradle.kts` for every new upload.
 
 Font: Atkinson Hyperlegible, SIL Open Font License (`assets/fonts/OFL.txt`).
